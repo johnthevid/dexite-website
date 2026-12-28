@@ -28,7 +28,6 @@ export const LIMITS = {
   role: 60,
   roleOther: 120,
   message: 4_000,
-  minMessage: 15,
   minFillMs: 3_000,
   maxFillMs: 24 * 60 * 60 * 1000,
   turnstileToken: 2_048,
@@ -138,9 +137,6 @@ export function validate(data, now = Date.now()) {
   if (email && !errors.email && !EMAIL_RE.test(email)) errors.email = "Please enter a valid email address.";
   if (phone && !/^[0-9+()\-.\s]{7,40}$/.test(phone)) errors.phone = "Please enter a phone number with digits only.";
   if (service === "I have something else in mind" && !otherService) errors.otherService = "Please tell us what you have in mind.";
-  if (message && !errors.message && !errors.brief && [...message].length < LIMITS.minMessage) {
-    errors.message = `Please add a little more detail (at least ${LIMITS.minMessage} characters).`;
-  }
   if (website && /[<>"\s]/.test(website)) errors.website = "Please enter a web address without spaces.";
 
   if (Object.keys(errors).length) return { errors };

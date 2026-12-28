@@ -41,7 +41,7 @@ The Worker keeps no copy of the inquiry. The logs keep no form content.
 | `budget` | No | 120 characters |
 | `referral` | No | 160 characters |
 | `goals` | No | 1,200 characters |
-| `message` (or `brief`) | No | 15 to 4,000 characters, when given |
+| `message` (or `brief`) | No | 4,000 characters; empty or short is accepted |
 
 The page script `/forms/inquiry-client.js` adds the hidden spam fields.
 To use it, add `data-inquiry-form` to the form and load the script.
@@ -49,7 +49,7 @@ To use it, add `data-inquiry-form` to the form and load the script.
 ## Tests
 
 ```sh
-npm test                      # 23 unit and edge-case tests, Node 22, no install
+npm test                      # 24 unit and edge-case tests, Node 22, no install
 npx wrangler deploy --dry-run # configuration check
 ```
 

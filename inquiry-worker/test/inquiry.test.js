@@ -116,10 +116,10 @@ test("rate limit: 429 with retry-after, nothing sent, key uses the IP", async ()
 
 test("validation errors come back per field and send nothing", async () => {
   const { env, sent } = makeEnv();
-  const res = await call(req(good({ name: "", email: "not-an-email", phone: "", message: "short" })), env);
+  const res = await call(req(good({ name: "", email: "not-an-email", phone: "" })), env);
   assert.equal(res.status, 422);
   const body = await res.json();
-  assert.ok(body.fields.name && body.fields.email && body.fields.phone && body.fields.message);
+  assert.ok(body.fields.name && body.fields.email && body.fields.phone);
   assert.equal(sent.length, 0);
 });
 
@@ -151,6 +151,16 @@ test("extra optional fields reach the email; a bad phone is refused", async () =
   // Empty optional fields add no lines.
   const plain = buildEmail(validate(good(), NOW).value, env);
   assert.ok(!plain.text.includes("Role:") && !plain.text.includes("Goals:"));
+});
+
+test("empty or short message and empty service and business are accepted", async () => {
+  for (const message of ["", "Hi", "  "]) {
+    const { env, sent } = makeEnv();
+    const res = await call(req(good({ message, service: "", business: "" })), env);
+    assert.equal(res.status, 200, JSON.stringify(message));
+    assert.equal(sent.length, 1);
+    assert.ok(!sent[0].text.includes("Service:") && !sent[0].text.includes("Business:"));
+  }
 });
 
 test("the short form works: only name, email, phone and role", async () => {
