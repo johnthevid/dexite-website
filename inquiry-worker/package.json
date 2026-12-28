@@ -1,0 +1,9 @@
+{
+  "name": "dexite-inquiry",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "wrangler deploy --dry-run --outdir .wrangler/dry"
+  }
+}
