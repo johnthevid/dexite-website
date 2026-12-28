@@ -31,6 +31,8 @@ The Worker keeps no copy of the inquiry. The logs keep no form content.
 | `phone` | Yes | 7 to 40 characters: digits, spaces, + ( ) - . |
 | `role` | No | 60 characters, for example "Owner", "Agent", "Others" |
 | `roleOther` | No | 120 characters, the text the visitor types for "Others" |
+| `colorScheme` | No | 120 characters, the sample colour scheme the visitor chose |
+| `icon` | No | 120 characters, the sample icon the visitor chose |
 | `business` | No | 160 characters |
 | `website` | No | 300 characters |
 | `service` | No | 120 characters (any label) |
@@ -49,7 +51,7 @@ To use it, add `data-inquiry-form` to the form and load the script.
 ## Tests
 
 ```sh
-npm test                      # 24 unit and edge-case tests, Node 22, no install
+npm test                      # 25 unit and edge-case tests, Node 22, no install
 npx wrangler deploy --dry-run # configuration check
 ```
 

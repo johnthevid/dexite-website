@@ -27,6 +27,8 @@ export const LIMITS = {
   referral: 160,
   role: 60,
   roleOther: 120,
+  colorScheme: 120,
+  icon: 120,
   message: 4_000,
   minFillMs: 3_000,
   maxFillMs: 24 * 60 * 60 * 1000,
@@ -125,6 +127,8 @@ export function validate(data, now = Date.now()) {
   const phone = field("phone", LIMITS.phone, { required: true });
   const role = field("role", LIMITS.role);
   const roleOther = field("roleOther", LIMITS.roleOther);
+  const colorScheme = field("colorScheme", LIMITS.colorScheme);
+  const icon = field("icon", LIMITS.icon);
   const budget = field("budget", LIMITS.budget);
   const goals = field("goals", LIMITS.goals, { multiline: true });
   const contactMethod = field("contactMethod", LIMITS.contactMethod);
@@ -152,6 +156,8 @@ export function validate(data, now = Date.now()) {
       phone,
       role,
       roleOther,
+      colorScheme,
+      icon,
       budget,
       goals,
       contactMethod,
@@ -191,6 +197,8 @@ export function buildEmail(v, env) {
     ...(v.service ? [`Service: ${v.service}`] : []),
     ...(v.otherService ? [`Other request: ${v.otherService}`] : []),
     ...(v.timeline ? [`Timeline: ${v.timeline}`] : []),
+    ...(v.colorScheme ? [`Sample colour scheme they chose: ${v.colorScheme}`] : []),
+    ...(v.icon ? [`Sample icon they chose: ${v.icon}`] : []),
     ...(v.contactMethod ? [`Best way to reach them: ${v.contactMethod}`] : []),
     ...(v.location ? [`Location: ${v.location}`] : []),
     ...(v.budget ? [`Budget: ${v.budget}`] : []),

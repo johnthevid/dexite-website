@@ -163,6 +163,17 @@ test("empty or short message and empty service and business are accepted", async
   }
 });
 
+test("sample colour scheme and icon reach the email when chosen", async () => {
+  const { env, sent } = makeEnv();
+  await call(req(good({ colorScheme: "Teal and lime", icon: "Bread" })), env);
+  assert.match(sent[0].text, /Sample colour scheme they chose: Teal and lime/);
+  assert.match(sent[0].text, /Sample icon they chose: Bread/);
+  assert.ok(validate(good({ icon: "x".repeat(121) }), NOW).errors.icon);
+  const { env: e2, sent: s2 } = makeEnv();
+  await call(req(good({ colorScheme: "", icon: "" })), e2);
+  assert.ok(!s2[0].text.includes("Sample"));
+});
+
 test("the short form works: only name, email, phone and role", async () => {
   const { env, sent } = makeEnv();
   const res = await call(req({ name: "Ana Reyes", email: "ana@example.ph", phone: "+63 917 000 1111", role: "Owner", startedAt: String(NOW - 20_000) }), env);
