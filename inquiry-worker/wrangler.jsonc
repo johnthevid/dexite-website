@@ -1,0 +1,32 @@
+{
+  // Dexite inquiry form backend. Separate from the static site Worker `dexite-website`.
+  // Deploy only after Dex says yes (see README.md, "Go-live steps").
+  "name": "dexite-inquiry",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-28",
+  "workers_dev": false,
+  // A route runs before the site's Custom Domain on the same hostname, so only
+  // /api/inquiry goes to this Worker. Every other path stays with `dexite-website`.
+  "routes": [
+    { "pattern": "dexite.dev/api/inquiry*", "zone_name": "dexite.dev" },
+    { "pattern": "www.dexite.dev/api/inquiry*", "zone_name": "dexite.dev" }
+  ],
+  "vars": {
+    "TO_ADDRESS": "dex@dexite.dev",
+    "FROM_ADDRESS": "website@dexite.dev",
+    "ALLOWED_ORIGINS": "https://dexite.dev,https://www.dexite.dev",
+    "TURNSTILE_HOSTNAME": ""
+  },
+  // Cloudflare Email Service. destination_address locks the binding to ONE inbox:
+  // the Worker cannot send to the client or to any other address.
+  "send_email": [
+    { "name": "EMAIL", "destination_address": "dex@dexite.dev" }
+  ],
+  // At most 3 sends per minute from one IP address (per Cloudflare location).
+  "ratelimits": [
+    { "name": "RATE_LIMIT", "namespace_id": "4101", "simple": { "limit": 3, "period": 60 } }
+  ],
+  "observability": { "enabled": true }
+  // Secret, set with `wrangler secret put TURNSTILE_SECRET` (never in git):
+  //   TURNSTILE_SECRET  Turnstile secret key. When set, every send needs a Turnstile token.
+}
