@@ -14,7 +14,7 @@ It sends no email to the person who fills in the form.
    - The form must be open for 3 seconds or more, and for 24 hours or less.
    - One IP address can send 3 inquiries in each minute, at most.
    - Turnstile (Cloudflare's free bot check) must pass, if `TURNSTILE_SECRET` is set.
-   - The fields must be correct: name, email, service and message are necessary.
+   - The fields must be correct: name, email and phone are necessary.
 3. The Worker sends the email with Cloudflare Email Service.
    The email binding is locked to one address, dex@dexite.dev.
    The Worker cannot send to a different address.
@@ -28,18 +28,20 @@ The Worker keeps no copy of the inquiry. The logs keep no form content.
 | --- | --- | --- |
 | `name` | Yes | 120 characters |
 | `email` | Yes | 254 characters |
+| `phone` | Yes | 7 to 40 characters: digits, spaces, + ( ) - . |
+| `role` | No | 60 characters, for example "Owner", "Agent", "Something else" |
+| `roleOther` | No | 120 characters, the text for "Something else" |
 | `business` | No | 160 characters |
 | `website` | No | 300 characters |
-| `service` | Yes | 120 characters (any label) |
-| `otherService` | Only for "I have something else in mind" | 800 characters |
+| `service` | No | 120 characters (any label) |
+| `otherService` | Only for the service "I have something else in mind" | 800 characters |
 | `timeline` | No | 120 characters |
-| `phone` | No | 40 characters: digits, spaces, + ( ) - . |
 | `contactMethod` | No | 40 characters |
 | `location` | No | 120 characters |
 | `budget` | No | 120 characters |
 | `referral` | No | 160 characters |
 | `goals` | No | 1,200 characters |
-| `message` (or `brief`) | Yes | 15 to 4,000 characters |
+| `message` (or `brief`) | No | 15 to 4,000 characters, when given |
 
 The page script `/forms/inquiry-client.js` adds the hidden spam fields.
 To use it, add `data-inquiry-form` to the form and load the script.
@@ -47,7 +49,7 @@ To use it, add `data-inquiry-form` to the form and load the script.
 ## Tests
 
 ```sh
-npm test                      # 22 unit and edge-case tests, Node 22, no install
+npm test                      # 23 unit and edge-case tests, Node 22, no install
 npx wrangler deploy --dry-run # configuration check
 ```
 

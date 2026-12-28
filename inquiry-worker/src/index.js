@@ -25,6 +25,8 @@ export const LIMITS = {
   contactMethod: 40,
   location: 120,
   referral: 160,
+  role: 60,
+  roleOther: 120,
   message: 4_000,
   minMessage: 15,
   minFillMs: 3_000,
@@ -118,17 +120,19 @@ export function validate(data, now = Date.now()) {
   const email = field("email", LIMITS.email, { required: true });
   const business = field("business", LIMITS.business);
   const website = field("website", LIMITS.website);
-  const service = field("service", LIMITS.service, { required: true });
+  const service = field("service", LIMITS.service);
   const otherService = field("otherService", LIMITS.otherService, { multiline: true });
   const timeline = field("timeline", LIMITS.timeline);
-  const phone = field("phone", LIMITS.phone);
+  const phone = field("phone", LIMITS.phone, { required: true });
+  const role = field("role", LIMITS.role);
+  const roleOther = field("roleOther", LIMITS.roleOther);
   const budget = field("budget", LIMITS.budget);
   const goals = field("goals", LIMITS.goals, { multiline: true });
   const contactMethod = field("contactMethod", LIMITS.contactMethod);
   const location = field("location", LIMITS.location);
   const referral = field("referral", LIMITS.referral);
   // The current page calls the message "brief"; other pages can use "message".
-  const message = field(data.message !== undefined ? "message" : "brief", LIMITS.message, { multiline: true, required: true });
+  const message = field(data.message !== undefined ? "message" : "brief", LIMITS.message, { multiline: true });
 
   if (name && !/\p{L}/u.test(name)) errors.name = "Please enter a name with letters.";
   if (email && !errors.email && !EMAIL_RE.test(email)) errors.email = "Please enter a valid email address.";
@@ -150,6 +154,8 @@ export function validate(data, now = Date.now()) {
       otherService: service === "I have something else in mind" ? otherService : "",
       timeline,
       phone,
+      role,
+      roleOther,
       budget,
       goals,
       contactMethod,
@@ -182,20 +188,19 @@ export function buildEmail(v, env) {
     "",
     `Name: ${v.name}`,
     `Email: ${v.email}`,
-    `Business: ${v.business || "Not given"}`,
-    `Current website: ${v.website || "Not given"}`,
-    `Service: ${v.service}`,
+    `Phone: ${v.phone}`,
+    ...(v.role ? [`Role: ${v.role}${v.roleOther ? ` (${v.roleOther})` : ""}`] : v.roleOther ? [`Role: ${v.roleOther}`] : []),
+    ...(v.business ? [`Business: ${v.business}`] : []),
+    ...(v.website ? [`Current website: ${v.website}`] : []),
+    ...(v.service ? [`Service: ${v.service}`] : []),
     ...(v.otherService ? [`Other request: ${v.otherService}`] : []),
-    `Timeline: ${v.timeline || "Not given"}`,
-    ...(v.phone ? [`Phone: ${v.phone}`] : []),
+    ...(v.timeline ? [`Timeline: ${v.timeline}`] : []),
     ...(v.contactMethod ? [`Best way to reach them: ${v.contactMethod}`] : []),
     ...(v.location ? [`Location: ${v.location}`] : []),
     ...(v.budget ? [`Budget: ${v.budget}`] : []),
     ...(v.referral ? [`How they found Dexite: ${v.referral}`] : []),
     ...(v.goals ? ["", "Goals:", v.goals] : []),
-    "",
-    "Project details:",
-    v.message,
+    ...(v.message ? ["", "Project details:", v.message] : []),
     "",
     `Received: ${v.receivedAt}`,
     "",
