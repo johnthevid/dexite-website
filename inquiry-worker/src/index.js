@@ -42,6 +42,9 @@ export const SERVICES = [
   "Website updates or support",
   "Branding or marketing materials",
   "I have something else in mind",
+  "Be Found",
+  "Be Known",
+  "Be Remembered",
 ];
 
 const SITEVERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify";

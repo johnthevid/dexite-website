@@ -174,6 +174,15 @@ test("sample colour scheme and icon reach the email when chosen", async () => {
   assert.ok(!s2[0].text.includes("Sample"));
 });
 
+test("tier names are accepted as the service", async () => {
+  for (const service of ["Be Found", "Be Known", "Be Remembered"]) {
+    const { env, sent } = makeEnv();
+    const res = await call(req(good({ service })), env);
+    assert.equal(res.status, 200, service);
+    assert.ok(sent[0].text.includes(`Service: ${service}`));
+  }
+});
+
 test("the short form works: only name, email, phone and role", async () => {
   const { env, sent } = makeEnv();
   const res = await call(req({ name: "Ana Reyes", email: "ana@example.ph", phone: "+63 917 000 1111", role: "Owner", startedAt: String(NOW - 20_000) }), env);

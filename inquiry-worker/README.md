@@ -51,7 +51,7 @@ To use it, add `data-inquiry-form` to the form and load the script.
 ## Tests
 
 ```sh
-npm test                      # 25 unit and edge-case tests, Node 22, no install
+npm test                      # 26 unit and edge-case tests, Node 22, no install
 npx wrangler deploy --dry-run # configuration check
 ```
 
