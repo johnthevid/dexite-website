@@ -29,8 +29,8 @@ The Worker keeps no copy of the inquiry. The logs keep no form content.
 | `name` | Yes | 120 characters |
 | `email` | Yes | 254 characters |
 | `phone` | Yes | 7 to 40 characters: digits, spaces, + ( ) - . |
-| `role` | No | 60 characters, for example "Owner", "Agent", "Something else" |
-| `roleOther` | No | 120 characters, the text for "Something else" |
+| `role` | No | 60 characters, for example "Owner", "Agent", "Others" |
+| `roleOther` | No | 120 characters, the text the visitor types for "Others" |
 | `business` | No | 160 characters |
 | `website` | No | 300 characters |
 | `service` | No | 120 characters (any label) |

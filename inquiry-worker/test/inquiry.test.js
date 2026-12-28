@@ -142,10 +142,10 @@ test("validate: edge cases", () => {
 
 test("extra optional fields reach the email; a bad phone is refused", async () => {
   const { env, sent } = makeEnv();
-  const extra = { role: "Something else", roleOther: "Marketing agency", phone: "+63 917 123 4567", budget: "PHP 30,000 to 50,000", goals: "More bookings.\nA clear menu.", contactMethod: "Viber", location: "Quezon City", referral: "Instagram", service: "Branding" };
+  const extra = { role: "Others", roleOther: "Marketing agency", phone: "+63 917 123 4567", budget: "PHP 30,000 to 50,000", goals: "More bookings.\nA clear menu.", contactMethod: "Viber", location: "Quezon City", referral: "Instagram", service: "Branding" };
   const res = await call(req(good(extra)), env);
   assert.equal(res.status, 200);
-  for (const v of ["+63 917 123 4567", "PHP 30,000 to 50,000", "More bookings.\nA clear menu.", "Viber", "Quezon City", "Instagram", "Service: Branding", "Role: Something else (Marketing agency)"]) assert.ok(sent[0].text.includes(v), v);
+  for (const v of ["+63 917 123 4567", "PHP 30,000 to 50,000", "More bookings.\nA clear menu.", "Viber", "Quezon City", "Instagram", "Service: Branding", "Role: Others (Marketing agency)"]) assert.ok(sent[0].text.includes(v), v);
   assert.ok(validate(good({ phone: "call me maybe" }), NOW).errors.phone);
   assert.ok(validate(good({ budget: "x".repeat(121) }), NOW).errors.budget);
   // Empty optional fields add no lines.
