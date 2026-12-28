@@ -19,6 +19,12 @@ export const LIMITS = {
   service: 120,
   otherService: 800,
   timeline: 120,
+  phone: 40,
+  budget: 120,
+  goals: 1_200,
+  contactMethod: 40,
+  location: 120,
+  referral: 160,
   message: 4_000,
   minMessage: 15,
   minFillMs: 3_000,
@@ -26,6 +32,7 @@ export const LIMITS = {
   turnstileToken: 2_048,
 };
 
+/** Suggested service labels. The Worker accepts any label up to 120 characters, so the page can change them. */
 export const SERVICES = [
   "A new website",
   "A website redesign",
@@ -114,12 +121,18 @@ export function validate(data, now = Date.now()) {
   const service = field("service", LIMITS.service, { required: true });
   const otherService = field("otherService", LIMITS.otherService, { multiline: true });
   const timeline = field("timeline", LIMITS.timeline);
+  const phone = field("phone", LIMITS.phone);
+  const budget = field("budget", LIMITS.budget);
+  const goals = field("goals", LIMITS.goals, { multiline: true });
+  const contactMethod = field("contactMethod", LIMITS.contactMethod);
+  const location = field("location", LIMITS.location);
+  const referral = field("referral", LIMITS.referral);
   // The current page calls the message "brief"; other pages can use "message".
   const message = field(data.message !== undefined ? "message" : "brief", LIMITS.message, { multiline: true, required: true });
 
   if (name && !/\p{L}/u.test(name)) errors.name = "Please enter a name with letters.";
   if (email && !errors.email && !EMAIL_RE.test(email)) errors.email = "Please enter a valid email address.";
-  if (service && !errors.service && !SERVICES.includes(service)) errors.service = "Please choose a service.";
+  if (phone && !/^[0-9+()\-.\s]{7,40}$/.test(phone)) errors.phone = "Please enter a phone number with digits only.";
   if (service === "I have something else in mind" && !otherService) errors.otherService = "Please tell us what you have in mind.";
   if (message && !errors.message && !errors.brief && [...message].length < LIMITS.minMessage) {
     errors.message = `Please add a little more detail (at least ${LIMITS.minMessage} characters).`;
@@ -136,6 +149,12 @@ export function validate(data, now = Date.now()) {
       service,
       otherService: service === "I have something else in mind" ? otherService : "",
       timeline,
+      phone,
+      budget,
+      goals,
+      contactMethod,
+      location,
+      referral,
       message,
       receivedAt: new Date(now).toISOString(),
     },
@@ -168,6 +187,12 @@ export function buildEmail(v, env) {
     `Service: ${v.service}`,
     ...(v.otherService ? [`Other request: ${v.otherService}`] : []),
     `Timeline: ${v.timeline || "Not given"}`,
+    ...(v.phone ? [`Phone: ${v.phone}`] : []),
+    ...(v.contactMethod ? [`Best way to reach them: ${v.contactMethod}`] : []),
+    ...(v.location ? [`Location: ${v.location}`] : []),
+    ...(v.budget ? [`Budget: ${v.budget}`] : []),
+    ...(v.referral ? [`How they found Dexite: ${v.referral}`] : []),
+    ...(v.goals ? ["", "Goals:", v.goals] : []),
     "",
     "Project details:",
     v.message,

@@ -115,7 +115,7 @@ test("rate limit: 429 with retry-after, nothing sent, key uses the IP", async ()
 
 test("validation errors come back per field and send nothing", async () => {
   const { env, sent } = makeEnv();
-  const res = await call(req(good({ name: "", email: "not-an-email", service: "Free money", message: "short" })), env);
+  const res = await call(req(good({ name: "", email: "not-an-email", service: "", message: "short" })), env);
   assert.equal(res.status, 422);
   const body = await res.json();
   assert.ok(body.fields.name && body.fields.email && body.fields.service && body.fields.message);
@@ -137,6 +137,19 @@ test("validate: edge cases", () => {
   assert.equal(validate(good({ message: "🍞🍞🍞🍞🍞🍞🍞🍞🍞🍞🍞🍞🍞🍞🍞 bakery" }), NOW).errors, undefined);
   // otherService is dropped unless the matching service is chosen.
   assert.equal(validate(good({ otherService: "ignored" }), NOW).value.otherService, "");
+});
+
+test("extra optional fields reach the email; a bad phone is refused", async () => {
+  const { env, sent } = makeEnv();
+  const extra = { phone: "+63 917 123 4567", budget: "PHP 30,000 to 50,000", goals: "More bookings.\nA clear menu.", contactMethod: "Viber", location: "Quezon City", referral: "Instagram", service: "Branding" };
+  const res = await call(req(good(extra)), env);
+  assert.equal(res.status, 200);
+  for (const v of ["+63 917 123 4567", "PHP 30,000 to 50,000", "More bookings.\nA clear menu.", "Viber", "Quezon City", "Instagram", "Service: Branding"]) assert.ok(sent[0].text.includes(v), v);
+  assert.ok(validate(good({ phone: "call me maybe" }), NOW).errors.phone);
+  assert.ok(validate(good({ budget: "x".repeat(121) }), NOW).errors.budget);
+  // Empty optional fields add no lines.
+  const plain = buildEmail(validate(good(), NOW).value, env);
+  assert.ok(!plain.text.includes("Phone:") && !plain.text.includes("Goals:"));
 });
 
 test("header injection: newlines in name and business never reach the subject", () => {
